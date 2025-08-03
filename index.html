@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Document Data Submission</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg:#f5f7fa;
+      --card:#ffffff;
+      --accent:#4f46e5;
+      --radius:12px;
+      --shadow:0 10px 30px -10px rgba(0,0,0,0.08);
+      --transition:.3s cubic-bezier(.4,.2,.2,1);
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      background: var(--bg);
+      min-height:100vh;
+      display:flex;
+      font-size:14px;
+      color:#1f2d3a;
+    }
+    .container{
+      display:grid;
+      grid-template-columns:260px 1fr;
+      width:100%;
+      gap:1rem;
+      padding:1rem;
+      max-width:1100px;
+      margin:auto;
+    }
+    .sidebar{
+      background: var(--card);
+      border-radius: var(--radius);
+      padding:1rem;
+      display:flex;
+      flex-direction:column;
+      gap: 1rem;
+      position:sticky;
+      top:10px;
+      align-self:start;
+      box-shadow: var(--shadow);
+    }
+    .tabs{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    .tab-btn{
+      background: transparent;
+      border:none;
+      padding:10px 14px;
+      text-align:left;
+      font-weight:600;
+      border-radius:8px;
+      cursor:pointer;
+      position:relative;
+      transition: var(--transition);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .tab-btn.active, .tab-btn:hover{
+      background: rgba(79,70,229,0.1);
+      color: var(--accent);
+    }
+    .tab-btn .dot{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background: var(--accent);
+      margin-right:6px;
+      visibility:hidden;
+    }
+    .tab-btn.active .dot{
+      visibility:visible;
+    }
+    .main{
+      background: var(--card);
+      border-radius: var(--radius);
+      padding:1.5rem 1.75rem;
+      box-shadow: var(--shadow);
+      display:flex;
+      flex-direction:column;
+      gap:1rem;
+    }
+    h1{margin:0;font-size:1.75rem;}
+    .form-wrapper{
+      display:block;
+      margin-top:8px;
+    }
+    .form{
+      display:grid;
+      gap:1rem;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+    }
+    label{
+      font-size:12px;
+      font-weight:600;
+      text-transform:uppercase;
+      letter-spacing:0.5px;
+    }
+    input, select{
+      padding:10px 12px;
+      border:1px solid #d8dbe0;
+      border-radius:8px;
+      font-size:14px;
+      outline:none;
+      transition: var(--transition);
+    }
+    input:focus{border-color: var(--accent); box-shadow:0 0 0 3px rgba(79,70,229,0.2);}
+    .inline{
+      display:flex;
+      gap:1rem;
+    }
+    .actions{
+      margin-top:1rem;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      flex-wrap:wrap;
+    }
+    .btn{
+      background: var(--accent);
+      color:#fff;
+      border:none;
+      padding:12px 20px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      transition: var(--transition);
+    }
+    .btn:active{transform:scale(.98);}
+    .result{
+      margin-top:1rem;
+      padding:14px 16px;
+      background:#eef3ff;
+      border:1px solid rgba(79,70,229,0.3);
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .username{
+      font-family: monospace;
+      font-size:1.1rem;
+      background:#fff;
+      padding:6px 10px;
+      border-radius:6px;
+      border:1px solid rgba(0,0,0,0.08);
+      display:inline-block;
+    }
+    .copy-btn{
+      background:transparent;
+      border:1px solid var(--accent);
+      padding:6px 12px;
+      border-radius:6px;
+      cursor:pointer;
+      font-size:12px;
+      color: var(--accent);
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+    }
+    .small{
+      font-size:12px;
+      color:#555;
+    }
+    @media (max-width: 960px){
+      .container{grid-template-columns:1fr;}
+      .sidebar{flex-direction:row; overflow-x:auto; position:relative; top:0;}
+      .tabs{flex-direction:row;}
+      .tab-btn{flex:1; white-space:nowrap; justify-content:center;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <aside class="sidebar" aria-label="Navigation tabs">
+      <div style="font-weight:700; margin-bottom:6px;">Select Document Type</div>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-target="purchase" role="tab" aria-selected="true" id="tab-purchase">
+          <span class="dot"></span> Purchase Order
+        </button>
+        <button class="tab-btn" data-target="invoice" role="tab" aria-selected="false" id="tab-invoice">
+          <span class="dot"></span> Invoice
+        </button>
+        <button class="tab-btn" data-target="form" role="tab" aria-selected="false" id="tab-form">
+          <span class="dot"></span> Form
+        </button>
+        <button class="tab-btn" data-target="report" role="tab" aria-selected="false" id="tab-report">
+          <span class="dot"></span> Report
+        </button>
+      </div>
+      <div style="margin-top:auto; font-size:12px; color:#666;">
+        Fill inputs and submit. Username returned includes tab prefix.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div>
+        <h1>Submit Extracted Data</h1>
+        <div class="small">Switch between tabs on the left; each has its own required fields.</div>
+      </div>
+
+      <div class="form-wrapper">
+        <!-- Purchase Order -->
+        <form id="purchase" class="document-form">
+          <div class="form">
+            <div class="field">
+              <label for="po-number">PO Number</label>
+              <input type="text" id="po-number" name="poNumber" required />
+            </div>
+            <div class="field">
+              <label for="po-name">Name</label>
+              <input type="text" id="po-name" name="name" required />
+            </div>
+            <div class="field">
+              <label for="po-date">Date</label>
+              <input type="date" id="po-date" name="date" required />
+            </div>
+            <div class="field">
+              <label for="po-address">Address</label>
+              <input type="text" id="po-address" name="address" required />
+            </div>
+            <div class="field">
+              <label for="po-email">Email</label>
+              <input type="email" id="po-email" name="email" required />
+            </div>
+            <div class="field">
+              <label for="po-phone">Phone</label>
+              <input type="tel" id="po-phone" name="phone" required />
+            </div>
+            <div class="field">
+              <label for="po-total">Total</label>
+              <input type="number" step="0.01" id="po-total" name="total" required />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn">Submit Purchase Order</button>
+          </div>
+        </form>
+
+        <!-- Invoice -->
+        <form id="invoice" class="document-form" style="display:none;">
+          <div class="form">
+            <div class="field">
+              <label for="inv-number">Invoice Number</label>
+              <input type="text" id="inv-number" name="invoiceNumber" required />
+            </div>
+            <div class="field">
+              <label for="inv-date">Date</label>
+              <input type="date" id="inv-date" name="date" required />
+            </div>
+            <div class="field">
+              <label for="inv-ship">Ship Address</label>
+              <input type="text" id="inv-ship" name="shipAddress" required />
+            </div>
+            <div class="field">
+              <label for="inv-phone">Phone</label>
+              <input type="tel" id="inv-phone" name="phone" required />
+            </div>
+            <div class="field">
+              <label for="inv-email">Email</label>
+              <input type="email" id="inv-email" name="email" required />
+            </div>
+            <div class="field">
+              <label for="inv-total">Total</label>
+              <input type="number" step="0.01" id="inv-total" name="total" required />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn">Submit Invoice</button>
+          </div>
+        </form>
+
+        <!-- Form -->
+        <form id="form" class="document-form" style="display:none;">
+          <div class="form">
+            <div class="field">
+              <label for="return-year">Return Year</label>
+              <input type="number" id="return-year" name="returnYear" min="1900" max="2100" required />
+            </div>
+            <div class="field">
+              <label for="first-name">First Name</label>
+              <input type="text" id="first-name" name="firstName" required />
+            </div>
+            <div class="field">
+              <label for="last-name">Last Name</label>
+              <input type="text" id="last-name" name="lastName" required />
+            </div>
+            <div class="field">
+              <label for="ssn">SSN Number</label>
+              <input type="text" id="ssn" name="ssn" required />
+            </div>
+            <div class="field">
+              <label for="form-address">Address</label>
+              <input type="text" id="form-address" name="address" required />
+            </div>
+            <div class="field">
+              <label for="signature">Signature</label>
+              <select id="signature" name="signature" required>
+                <option value="">Select</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="form-date">Date</label>
+              <input type="date" id="form-date" name="date" required />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn">Submit Form</button>
+          </div>
+        </form>
+
+        <!-- Report -->
+        <form id="report" class="document-form" style="display:none;">
+          <div class="form">
+            <div class="field">
+              <label for="company-title">Title of the Company</label>
+              <input type="text" id="company-title" name="title" required />
+            </div>
+            <div class="field">
+              <label for="reg-number">Registration Number</label>
+              <input type="text" id="reg-number" name="registrationNumber" required />
+            </div>
+            <div class="field">
+              <label for="report-address">Address</label>
+              <input type="text" id="report-address" name="address" required />
+            </div>
+            <div class="field">
+              <label for="city">City</label>
+              <input type="text" id="city" name="city" required />
+            </div>
+            <div class="field">
+              <label for="zip">Zip Code</label>
+              <input type="text" id="zip" name="zip" required />
+            </div>
+            <div class="field">
+              <label for="driver-name">Driver Name</label>
+              <input type="text" id="driver-name" name="driverName" required />
+            </div>
+            <div class="field">
+              <label for="license">Driving License Number</label>
+              <input type="text" id="license" name="drivingLicense" required />
+            </div>
+            <div class="field">
+              <label for="insurance-company">Name of the Insurance Company</label>
+              <input type="text" id="insurance-company" name="insuranceCompany" required />
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn">Submit Report</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="output" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script>
+    // Tab logic
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const forms = document.querySelectorAll('.document-form');
+    let activeTab = 'purchase';
+
+    function activateTab(name){
+      activeTab = name;
+      tabButtons.forEach(b => {
+        const target = b.dataset.target;
+        if(target === name){
+          b.classList.add('active');
+          b.setAttribute('aria-selected','true');
+        } else {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected','false');
+        }
+      });
+      forms.forEach(f => {
+        if(f.id === name){
+          f.style.display='block';
+        } else {
+          f.style.display='none';
+        }
+      });
+      // clear output when switching
+      document.getElementById('output').innerHTML = '';
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', e => {
+        activateTab(btn.dataset.target);
+      });
+    });
+
+    // Random username generator: prefix + '-' + 8 chars (at least one digit)
+    function randomStringWithNumber(length = 8){
+      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+      const digits = '0123456789';
+      let result = '';
+      // ensure at least one digit
+      const posDigit = Math.floor(Math.random() * length);
+      for(let i=0;i<length;i++){
+        if(i === posDigit){
+          result += digits.charAt(Math.floor(Math.random()*digits.length));
+        } else {
+          // choose letter or digit randomly (but allow more digits)
+          const pool = letters + digits;
+          result += pool.charAt(Math.floor(Math.random()*pool.length));
+        }
+      }
+      return result;
+    }
+
+    function createUsername(tab){
+      // capitalize first letter of tab for formatting like "Form-..."
+      const prefix = tab.charAt(0).toUpperCase() + tab.slice(1);
+      return `${prefix}-${randomStringWithNumber(8)}`;
+    }
+
+    // Handle submission for each form
+    forms.forEach(f => {
+      f.addEventListener('submit', e => {
+        e.preventDefault();
+        // Simple validity check
+        if(!f.checkValidity()){
+          f.reportValidity();
+          return;
+        }
+        const uname = createUsername(f.id);
+        const outputDiv = document.getElementById('output');
+        outputDiv.innerHTML = `
+          <div class="result" role="status">
+            <div>
+              <strong>Generated Username:</strong>
+              <span class="username" id="generated-username">${uname}</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="copy-btn" id="copy-btn">Copy</button>
+              <div class="small">You submitted data for <strong>${f.id.charAt(0).toUpperCase() + f.id.slice(1)}</strong>.</div>
+            </div>
+          </div>
+        `;
+        const copyBtn = document.getElementById('copy-btn');
+        copyBtn.addEventListener('click', () => {
+          const txt = document.getElementById('generated-username').textContent;
+          navigator.clipboard.writeText(txt).then(() => {
+            copyBtn.textContent = 'Copied!';
+            setTimeout(()=>{ copyBtn.textContent = 'Copy'; }, 1500);
+          }).catch(()=> {
+            alert('Copy failed, please copy manually.');
+          });
+        });
+
+        // Optionally: reset form after submit
+        // f.reset();
+      });
+    });
+
+    // Initialize first tab
+    activateTab('purchase');
+  </script>
+</body>
+</html>
